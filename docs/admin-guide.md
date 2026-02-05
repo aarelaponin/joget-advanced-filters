@@ -117,8 +117,86 @@ AND (NULLIF('#requestParam.d-5814095-fn_district_name?sql#', '') IS NULL
 ### Platform-Aware Hint
 
 The plugin displays a hint below the dropdown showing the MDM table name and multi-select instruction. It detects the user's platform and shows:
-- macOS: `tableName . Cmd+click`
-- Other: `tableName . Ctrl+click`
+- macOS: `tableName · ⌘+click`
+- Other: `tableName · Ctrl+click`
+
+### Clear Button
+
+A small **×** button appears next to each multi-select dropdown. Clicking it clears all selections in that filter only, without affecting other filters. The button is subtle (transparent) and turns red on hover.
+
+---
+
+## CascadingMdmSelectFilterType
+
+### When to Use
+
+Use this filter when you have **parent-child relationships** between MDM tables (e.g. District → Centre, where each Centre belongs to a District). The child filter automatically shows only options that match the selected parent values.
+
+### Properties Reference
+
+#### MDM Table Configuration
+
+| Property | Label | Required | Default | Description |
+|---|---|---|---|---|
+| `tableName` | MDM Table Name | Yes | *(none)* | Table suffix. E.g. `md37collectionpoint` queries `app_fd_md37collectionpoint`. |
+| `codeColumn` | Code Column | No | `c_code` | Column used as the option `value`. |
+| `nameColumn` | Name Column | No | `c_name` | Column used as the option display label. |
+| `parentCodeColumn` | Parent Code Column | No | *(empty)* | Column containing the parent's code (e.g. `c_district_code`). Required for child filters. |
+| `size` | Visible Rows | No | `5` | Number of visible options in the dropdown. |
+| `defaultValue` | Default Value | No | *(empty)* | Pre-selected values, semicolon-separated. |
+
+#### Cascading Configuration
+
+| Property | Label | Required | Default | Description |
+|---|---|---|---|---|
+| `parentFilterName` | Parent Filter Name | No | *(empty)* | The `name` of the parent filter (as configured in DataList Builder). Links this filter to its parent for cascading. |
+
+#### Visual Grouping
+
+| Property | Label | Required | Default | Description |
+|---|---|---|---|---|
+| `filterGroupName` | Filter Group Name | No | *(empty)* | Group identifier (e.g. `LOCATION`). Filters with the same group name are visually grouped together. |
+| `filterGroupOrder` | Filter Group Order | No | `1` | Position within the group (1 = first/parent, 2 = second/child, etc.). |
+| `filterGroupHint` | Filter Group Hint | No | *(empty)* | Hint text shown in the group header (e.g. `Select district first`). Only shown on the first filter in the group. |
+
+### How Cascading Works
+
+1. **Parent filter** is configured with `filterGroupName` and `filterGroupOrder=1`.
+2. **Child filter** is configured with:
+   - Same `filterGroupName`
+   - `filterGroupOrder=2`
+   - `parentFilterName` pointing to the parent filter's name
+   - `parentCodeColumn` containing the FK to the parent table
+3. When the page loads, child options have `data-parent-code` attributes.
+4. JavaScript filters child options based on parent selection:
+   - Unmatched options are hidden and disabled
+   - Selecting a child auto-selects its parent if not already selected
+5. The filters are visually grouped in a styled wrapper with a header and → arrows between them.
+
+### Clear Button with Cascade
+
+The clear button (×) on cascading filters also triggers a `change` event, which:
+- For parent filters: causes child filters to show all options again
+- For child filters: just clears the selection without affecting the parent
+
+### Example: District → Centre
+
+**District filter (parent):**
+```
+tableName: md03district
+filterGroupName: LOCATION
+filterGroupOrder: 1
+filterGroupHint: Select district to filter centres
+```
+
+**Centre filter (child):**
+```
+tableName: md37collectionpoint
+parentCodeColumn: c_district_code
+parentFilterName: district_name
+filterGroupName: LOCATION
+filterGroupOrder: 2
+```
 
 ---
 

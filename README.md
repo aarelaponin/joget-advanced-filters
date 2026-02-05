@@ -37,7 +37,13 @@ To install: upload the JAR via **Joget Admin > Settings > Plugin Manager > Uploa
 |---|---|---|---|
 | Date Range Filter | `org.joget.lst.DateRangeFilterType` | Two date pickers (From/To) in one filter cell + optional collapsible filter panel | Active |
 | MDM Multi-Select Filter | `org.joget.lst.MdmSelectFilterType` | Multi-select dropdown that loads options from any MDM lookup table | Active |
+| Cascading MDM Filter | `org.joget.lst.CascadingMdmSelectFilterType` | Parent-child cascading multi-selects with visual grouping (e.g. District → Centre) | Active |
 | Filter Panel Decorator | `org.joget.lst.FilterPanelDecorator` | Standalone collapsible panel decorator | **Legacy** -- use DateRangeFilterType's built-in panel instead |
+
+## Features
+
+- **Clear button** on all multi-select filters -- click × to clear individual filter selections without resetting all filters
+- **Cascading filter groups** -- visually grouped filters with parent→child relationships and automatic filtering of child options based on parent selection
 
 ## Documentation
 

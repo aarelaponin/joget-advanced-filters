@@ -17,18 +17,21 @@ joget-advanced-filters/
 │   │   └── filter-panel-result.png            # After: styled filter panel
 │   └── RPT-EXEC-001/
 │       ├── RPT-EXEC-001-spec.md               # Reference report specification
-│       ├── binder-sql.sql                     # JDBC binder SQL
+│       ├── binder-sql.sql                     # JDBC binder SQL (full version)
+│       ├── binder-sql-simple.sql              # JDBC binder SQL (without sub-centres/villages)
 │       └── r02-farmers.json                   # DataList JSON definition
 └── src/main/
     ├── java/org/joget/lst/
     │   ├── Activator.java                     # OSGi bundle activator
-    │   ├── DateRangeFilterType.java            # Date range + panel decorator
-    │   ├── MdmSelectFilterType.java            # MDM multi-select
-    │   └── FilterPanelDecorator.java           # Standalone panel (legacy)
+    │   ├── DateRangeFilterType.java           # Date range + panel decorator
+    │   ├── MdmSelectFilterType.java           # MDM multi-select
+    │   ├── CascadingMdmSelectFilterType.java  # Cascading MDM multi-select
+    │   └── FilterPanelDecorator.java          # Standalone panel (legacy)
     └── resources/
         ├── properties/
-        │   ├── dateRangeFilterType.json        # Plugin property definitions
+        │   ├── dateRangeFilterType.json       # Plugin property definitions
         │   ├── mdmSelectFilterType.json
+        │   ├── cascadingMdmSelectFilterType.json
         │   └── filterPanelDecorator.json
         └── templates/
             ├── filterPanelDecorator.ftl        # Legacy FreeMarker template (unused)
@@ -77,6 +80,8 @@ public class Activator implements BundleActivator {
         registrationList = new ArrayList<>();
         registrationList.add(context.registerService(
             MdmSelectFilterType.class.getName(), new MdmSelectFilterType(), null));
+        registrationList.add(context.registerService(
+            CascadingMdmSelectFilterType.class.getName(), new CascadingMdmSelectFilterType(), null));
         registrationList.add(context.registerService(
             FilterPanelDecorator.class.getName(), new FilterPanelDecorator(), null));
         registrationList.add(context.registerService(
@@ -181,13 +186,51 @@ Key methods:
 
 Key methods:
 
-- **`getTemplate()`** -- Generates a single encoded parameter name from the filter `name`, reads the current value (semicolon-separated string), parses it into a `Set<String>` for marking selected options, calls `loadOptions()`, and builds the HTML with a `<select multiple>`, hidden input, hint div, and sync JavaScript.
+- **`getTemplate()`** -- Generates a single encoded parameter name from the filter `name`, reads the current value (semicolon-separated string), parses it into a `Set<String>` for marking selected options, calls `loadOptions()`, and builds the HTML with a `<select multiple>`, clear button (×), hidden input, hint div, and sync JavaScript.
 
 - **`loadOptions()`** -- Queries `app_fd_{tableName}` using Joget's `setupDataSource` bean. Builds the SQL as `SELECT {codeCol}, {nameCol} FROM app_fd_{tableName} ORDER BY {nameCol}`. Returns a list of maps with `value`, `label`, and `selected` keys. Uses `sanitize()` on column/table names to strip non-alphanumeric characters (preventing SQL injection for identifier names).
 
 - **`sanitize()`** -- Strips anything that isn't `[a-zA-Z0-9_]` from SQL identifiers. This is the safety mechanism for dynamic table/column names that can't use parameterized queries.
 
 - **`getQueryObject()`** -- Returns `null`.
+
+### CascadingMdmSelectFilterType
+
+**File:** `src/main/java/org/joget/lst/CascadingMdmSelectFilterType.java`
+
+Extends the MDM multi-select pattern with parent-child cascading and visual grouping. Key additions:
+
+- **`getTemplate()`** -- Similar to MdmSelectFilterType but:
+  - Adds `data-parent-code` attributes to options when `parentCodeColumn` is configured
+  - Wraps output in a `div.ro-cascading-filter` with data attributes for grouping
+  - Generates JavaScript for filter registry, parent-child filtering, and bi-directional sync
+  - Calls `appendGroupingJs()` for the first filter in a group
+
+- **`loadOptions()`** -- Extended to optionally SELECT the parent code column and include it in option maps.
+
+- **Filter Registry** -- `window.roFilterRegistry` maps filter names to element IDs, enabling cross-filter communication:
+  ```javascript
+  window.roFilterRegistry['district_name'] = 'fn_d_5814095_district_name';
+  ```
+
+- **Parent → Child Filtering** -- When parent selection changes, child options with non-matching `data-parent-code` are hidden/disabled:
+  ```javascript
+  parentSelEl.addEventListener('change', filterByParent);
+  ```
+
+- **Child → Parent Auto-Select** -- When a child is selected, its parent is automatically selected if not already:
+  ```javascript
+  selEl.addEventListener('change', function() { autoSelectParent(); sync(); });
+  ```
+
+- **`appendGroupingJs()`** -- DOM manipulation that visually groups filters:
+  1. Finds all `.ro-cascading-filter` elements with matching `data-filter-group`
+  2. Creates a wrapper div with `.ro-filter-group-wrapper` class
+  3. Adds a group header with the group name and optional hint
+  4. Moves filter content into the wrapper with → arrows between items
+  5. Hides the original filter cells to maintain grid layout
+
+- **Clear Button** -- Includes a × button that clears selections and dispatches a `change` event to trigger cascade updates.
 
 ### FilterPanelDecorator
 

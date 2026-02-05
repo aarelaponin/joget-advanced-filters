@@ -42,6 +42,7 @@ All plugins extend `DataListFilterTypeDefault` and are registered via the standa
 |---|---|---|
 | `DateRangeFilterType` | `org.joget.lst.DateRangeFilterType` | Two date pickers (From/To) in one filter cell + optional filter panel styling |
 | `MdmSelectFilterType` | `org.joget.lst.MdmSelectFilterType` | Multi-select that loads options from any MDM lookup table |
+| `CascadingMdmSelectFilterType` | `org.joget.lst.CascadingMdmSelectFilterType` | Parent-child cascading multi-selects with visual grouping and auto-filtering |
 | `FilterPanelDecorator` | `org.joget.lst.FilterPanelDecorator` | Standalone panel decorator (legacy — prefer DateRangeFilterType's built-in panel) |
 
 ### Common Patterns
@@ -60,7 +61,16 @@ Generates two encoded parameter names from configurable suffixes (`fromParamSuff
 
 ### MdmSelectFilterType
 
-Queries MDM lookup tables (`app_fd_*`) to populate a `<select multiple>` dropdown. Selected values are joined with semicolons and submitted as a single parameter for use with PostgreSQL `string_to_array()` in the SQL. Detects macOS at render time and shows "⌘+click" hint instead of "Ctrl+click".
+Queries MDM lookup tables (`app_fd_*`) to populate a `<select multiple>` dropdown. Selected values are joined with semicolons and submitted as a single parameter for use with PostgreSQL `string_to_array()` in the SQL. Detects macOS at render time and shows "⌘+click" hint instead of "Ctrl+click". Includes a **clear button** (×) to reset individual filter selections.
+
+### CascadingMdmSelectFilterType
+
+Extends MdmSelectFilterType with parent-child hierarchy support. Key features:
+- **Parent code attribute** on child options (`data-parent-code`) for client-side filtering
+- **Filter registry** (`window.roFilterRegistry`) for cross-filter communication
+- **Bi-directional sync**: parent selection filters child options; child selection auto-selects parent
+- **Visual grouping**: filters with matching `filterGroupName` are grouped in a styled wrapper with header and hierarchy arrows
+- **Clear button** (×) that also triggers cascade update to reset child filters
 
 ### FilterPanelDecorator
 
@@ -71,12 +81,15 @@ Legacy standalone decorator. Injects CSS/JS to wrap the filter form in a collaps
 Each plugin's configurable properties are defined in `src/main/resources/properties/`:
 - `dateRangeFilterType.json` — from/to parameter suffixes, default date values, panel title/columns/hierarchy hint
 - `mdmSelectFilterType.json` — table name, code/name columns, size, default value
+- `cascadingMdmSelectFilterType.json` — same as mdmSelectFilterType plus: parentCodeColumn, parentFilterName, filterGroupName/Order/Hint
 - `filterPanelDecorator.json` — panel title, grid columns, hierarchy hint
 
 ## Reference: RPT-EXEC-001
 
-`docs/RPT-EXEC-001-spec.md` contains the full technical specification for the Registry Overview Dashboard including filter options data, column definitions, and Joget hash variable patterns.
+`docs/RPT-EXEC-001/RPT-EXEC-001-spec.md` contains the full technical specification for the Registry Overview Dashboard including filter options data, column definitions, and Joget hash variable patterns.
 
-`docs/r02-farmers.json` contains the DataList JSON definition including JDBC SQL with CTE joining 5 tables plus TOTAL summary row.
+`docs/RPT-EXEC-001/r02-farmers.json` contains the DataList JSON definition including JDBC SQL with CTE joining 5 tables plus TOTAL summary row.
 
-`docs/binder-sql.sql` contains the standalone JDBC binder SQL for easy pasting into the DataList Builder.
+`docs/RPT-EXEC-001/binder-sql.sql` contains the standalone JDBC binder SQL (full version with sub-centres and villages).
+
+`docs/RPT-EXEC-001/binder-sql-simple.sql` contains a simplified SQL version without sub-centres and villages columns.

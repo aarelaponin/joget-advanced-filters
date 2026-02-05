@@ -66,13 +66,29 @@ public class MdmSelectFilterType extends DataListFilterTypeDefault {
 
         // Build raw HTML (no FreeMarker — avoids OSGi classloader issues)
         StringBuilder sb = new StringBuilder();
-        sb.append("<select id=\"").append(escHtml(elId)).append("_sel\" multiple size=\"").append(escHtml(size)).append("\">\n");
+
+        // Wrapper for select + clear button
+        sb.append("<div style=\"display:flex;gap:4px;align-items:flex-start;\">\n");
+
+        sb.append("<select id=\"").append(escHtml(elId)).append("_sel\" multiple size=\"").append(escHtml(size)).append("\" style=\"flex:1;\">\n");
         for (Map<String, String> opt : options) {
             sb.append("<option value=\"").append(escHtml(opt.get("value"))).append("\"");
             if ("true".equals(opt.get("selected"))) sb.append(" selected");
             sb.append(">").append(escHtml(opt.get("label"))).append("</option>\n");
         }
         sb.append("</select>\n");
+
+        // Clear button (subtle)
+        sb.append("<button type=\"button\" id=\"").append(escHtml(elId)).append("_clear\"");
+        sb.append(" title=\"Clear selection\"");
+        sb.append(" style=\"padding:2px 6px;background:transparent;border:1px solid #e5e7eb;");
+        sb.append("border-radius:3px;cursor:pointer;font-size:12px;color:#9ca3af;line-height:1;\"");
+        sb.append(" onmouseover=\"this.style.background='#fee2e2';this.style.borderColor='#fca5a5';this.style.color='#dc2626';\"");
+        sb.append(" onmouseout=\"this.style.background='transparent';this.style.borderColor='#e5e7eb';this.style.color='#9ca3af';\"");
+        sb.append(">&times;</button>\n");
+
+        sb.append("</div>\n");
+
         sb.append("<input type=\"hidden\" id=\"").append(escHtml(elId))
           .append("\" name=\"").append(escHtml(encodedName))
           .append("\" value=\"").append(escHtml(value)).append("\"/>\n");
@@ -90,6 +106,14 @@ public class MdmSelectFilterType extends DataListFilterTypeDefault {
         sb.append("    if(!selEl||!hidEl) return;\n");
         sb.append("    function sync(){var v=[];for(var i=0;i<selEl.options.length;i++){if(selEl.options[i].selected) v.push(selEl.options[i].value);}hidEl.value=v.join(';');}\n");
         sb.append("    selEl.addEventListener('change',sync);\n");
+        // Clear button handler
+        sb.append("    var clearBtn=document.getElementById('").append(escJs(elId)).append("_clear');\n");
+        sb.append("    if(clearBtn){\n");
+        sb.append("        clearBtn.addEventListener('click',function(){\n");
+        sb.append("            for(var i=0;i<selEl.options.length;i++) selEl.options[i].selected=false;\n");
+        sb.append("            sync();\n");
+        sb.append("        });\n");
+        sb.append("    }\n");
         sb.append("    var f=selEl.closest('form');\n");
         sb.append("    if(f) f.addEventListener('submit',function(){sync();});\n");
         sb.append("    var hintEl=document.getElementById('").append(escJs(elId)).append("_hint');\n");

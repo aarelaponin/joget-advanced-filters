@@ -97,8 +97,11 @@ public class CascadingMdmSelectFilterType extends DataListFilterTypeDefault {
             sb.append(">\n");
         }
 
+        // Wrapper for select + clear button
+        sb.append("<div style=\"display:flex;gap:4px;align-items:flex-start;\">\n");
+
         // Build select element with data-parent-code attributes
-        sb.append("<select id=\"").append(escHtml(elId)).append("_sel\" multiple size=\"").append(escHtml(size)).append("\">\n");
+        sb.append("<select id=\"").append(escHtml(elId)).append("_sel\" multiple size=\"").append(escHtml(size)).append("\" style=\"flex:1;\">\n");
         for (Map<String, String> opt : options) {
             sb.append("<option value=\"").append(escHtml(opt.get("value"))).append("\"");
             if (hasParent && opt.get("parentCode") != null) {
@@ -108,6 +111,17 @@ public class CascadingMdmSelectFilterType extends DataListFilterTypeDefault {
             sb.append(">").append(escHtml(opt.get("label"))).append("</option>\n");
         }
         sb.append("</select>\n");
+
+        // Clear button (subtle)
+        sb.append("<button type=\"button\" id=\"").append(escHtml(elId)).append("_clear\"");
+        sb.append(" title=\"Clear selection\"");
+        sb.append(" style=\"padding:2px 6px;background:transparent;border:1px solid #e5e7eb;");
+        sb.append("border-radius:3px;cursor:pointer;font-size:12px;color:#9ca3af;line-height:1;\"");
+        sb.append(" onmouseover=\"this.style.background='#fee2e2';this.style.borderColor='#fca5a5';this.style.color='#dc2626';\"");
+        sb.append(" onmouseout=\"this.style.background='transparent';this.style.borderColor='#e5e7eb';this.style.color='#9ca3af';\"");
+        sb.append(">&times;</button>\n");
+
+        sb.append("</div>\n");
 
         // Hidden input for form submission
         sb.append("<input type=\"hidden\" id=\"").append(escHtml(elId))
@@ -149,6 +163,16 @@ public class CascadingMdmSelectFilterType extends DataListFilterTypeDefault {
         sb.append("            if (sel.options[i].selected && !sel.options[i].disabled) vals.push(sel.options[i].value);\n");
         sb.append("        }\n");
         sb.append("        return vals;\n");
+        sb.append("    }\n");
+
+        // Clear button handler
+        sb.append("    var clearBtn = document.getElementById('").append(escJs(elId)).append("_clear');\n");
+        sb.append("    if (clearBtn) {\n");
+        sb.append("        clearBtn.addEventListener('click', function() {\n");
+        sb.append("            for (var i = 0; i < selEl.options.length; i++) selEl.options[i].selected = false;\n");
+        sb.append("            sync();\n");
+        sb.append("            selEl.dispatchEvent(new Event('change'));\n"); // Trigger cascade
+        sb.append("        });\n");
         sb.append("    }\n");
 
         if (isChildFilter) {
@@ -372,18 +396,24 @@ public class CascadingMdmSelectFilterType extends DataListFilterTypeDefault {
 
         // Move filter content
         sb.append("        while(filter.firstChild) item.appendChild(filter.firstChild);\n");
+
+        // Hide hint divs in grouped mode (too cluttered)
+        sb.append("        item.querySelectorAll('div[style*=\"font-size:10px\"]').forEach(function(h){ h.style.display='none'; });\n");
+
         sb.append("        itemsRow.appendChild(item);\n");
 
-        // Hide original cell (first one will be replaced, others hidden)
-        sb.append("        if(idx>0) cell.style.display='none';\n");
         sb.append("    });\n");
 
         sb.append("    wrapper.appendChild(itemsRow);\n");
 
-        // Insert wrapper before first cell and hide first cell's original content
-        sb.append("    firstCell.innerHTML='';\n");
-        sb.append("    firstCell.style.display='contents';\n"); // Let wrapper control grid placement
-        sb.append("    firstCell.appendChild(wrapper);\n");
+        // Insert wrapper BEFORE the first cell as a standalone grid item
+        sb.append("    filtersContainer.insertBefore(wrapper, firstCell);\n");
+
+        // Hide ALL grouped filter cells (keeps grid flow intact)
+        sb.append("    sorted.forEach(function(filter){\n");
+        sb.append("        var cell=filter.closest('span.filter-cell');\n");
+        sb.append("        if(cell) cell.style.display='none';\n");
+        sb.append("    });\n");
 
         sb.append("}\n"); // end function
 

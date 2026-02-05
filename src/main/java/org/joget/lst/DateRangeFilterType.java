@@ -203,28 +203,29 @@ public class DateRangeFilterType extends DataListFilterTypeDefault {
         // Filter group wrapper for cascading filters
         sb.append(".ro-filter-group-wrapper{\n");
         sb.append("    grid-column:1/-1;\n");
-        sb.append("    background:#f8fafc;\n");
-        sb.append("    border-left:3px solid #3b82f6;\n");
-        sb.append("    border-radius:0 6px 6px 0;\n");
-        sb.append("    padding:12px 16px;\n");
-        sb.append("    margin:4px 0;\n");
+        sb.append("    background:#eff6ff;\n");
+        sb.append("    border:1px solid #bfdbfe;\n");
+        sb.append("    border-left:4px solid #3b82f6;\n");
+        sb.append("    border-radius:0 8px 8px 0;\n");
+        sb.append("    padding:16px 20px;\n");
+        sb.append("    margin:8px 0;\n");
         sb.append("    overflow-x:auto;\n");
         sb.append("}\n");
         sb.append(".ro-filter-group-wrapper .ro-filter-group-header{\n");
-        sb.append("    padding-bottom:8px;\n");
-        sb.append("    margin-bottom:8px;\n");
-        sb.append("    border-bottom:1px solid #e2e8f0;\n");
+        sb.append("    padding-bottom:12px;\n");
+        sb.append("    margin-bottom:12px;\n");
+        sb.append("    border-bottom:1px solid #bfdbfe;\n");
         sb.append("}\n");
         sb.append(".ro-filter-group-wrapper .ro-group-name{\n");
-        sb.append("    font-size:11px;\n");
-        sb.append("    font-weight:600;\n");
+        sb.append("    font-size:12px;\n");
+        sb.append("    font-weight:700;\n");
         sb.append("    text-transform:uppercase;\n");
         sb.append("    letter-spacing:.05em;\n");
-        sb.append("    color:#3b82f6;\n");
+        sb.append("    color:#1d4ed8;\n");
         sb.append("}\n");
         sb.append(".ro-filter-group-wrapper .ro-group-hint{\n");
         sb.append("    font-size:10px;\n");
-        sb.append("    color:#94a3b8;\n");
+        sb.append("    color:#64748b;\n");
         sb.append("    font-style:italic;\n");
         sb.append("}\n");
 
@@ -232,7 +233,7 @@ public class DateRangeFilterType extends DataListFilterTypeDefault {
         sb.append(".ro-filter-group-items{\n");
         sb.append("    display:flex;\n");
         sb.append("    flex-wrap:nowrap;\n");
-        sb.append("    gap:8px;\n");
+        sb.append("    gap:0;\n");
         sb.append("    align-items:flex-start;\n");
         sb.append("}\n");
 
@@ -241,32 +242,45 @@ public class DateRangeFilterType extends DataListFilterTypeDefault {
         sb.append("    display:flex;\n");
         sb.append("    align-items:center;\n");
         sb.append("    justify-content:center;\n");
-        sb.append("    color:#3b82f6;\n");
+        sb.append("    color:#93c5fd;\n");
         sb.append("    font-size:20px;\n");
-        sb.append("    font-weight:bold;\n");
-        sb.append("    padding:20px 8px 0 8px;\n");
+        sb.append("    padding:0 12px;\n");
         sb.append("    flex:0 0 auto;\n");
-        sb.append("    min-width:30px;\n");
+        sb.append("    min-width:40px;\n");
+        sb.append("    align-self:center;\n");
+        sb.append("    margin-top:14px;\n"); // Offset for label height
         sb.append("}\n");
 
         // Individual filter item within group
         sb.append(".ro-filter-group-item{\n");
         sb.append("    display:flex;\n");
         sb.append("    flex-direction:column;\n");
-        sb.append("    gap:4px;\n");
+        sb.append("    gap:6px;\n");
         sb.append("    flex:1 1 200px;\n");
-        sb.append("    min-width:150px;\n");
+        sb.append("    min-width:160px;\n");
         sb.append("    max-width:300px;\n");
         sb.append("}\n");
         sb.append(".ro-filter-group-item>label{\n");
-        sb.append("    font-size:10px;\n");
+        sb.append("    font-size:11px;\n");
         sb.append("    font-weight:600;\n");
         sb.append("    text-transform:uppercase;\n");
-        sb.append("    color:#64748b;\n");
+        sb.append("    color:#1e40af;\n");
         sb.append("    letter-spacing:.03em;\n");
+        sb.append("    white-space:nowrap;\n");
+        sb.append("    overflow:hidden;\n");
+        sb.append("    text-overflow:ellipsis;\n");
         sb.append("}\n");
         sb.append(".ro-filter-group-item select[multiple]{\n");
         sb.append("    width:100%;\n");
+        sb.append("    background:#fff;\n");
+        sb.append("}\n");
+        sb.append(".ro-filter-group-item>div[style*=\"display:flex\"]{\n");
+        sb.append("    width:100%;\n");
+        sb.append("}\n");
+        // Clear button styling within groups
+        sb.append(".ro-filter-group-item button[id$=\"_clear\"]{\n");
+        sb.append("    align-self:flex-start;\n");
+        sb.append("    margin-top:2px;\n");
         sb.append("}\n");
 
         sb.append("</style>\n");

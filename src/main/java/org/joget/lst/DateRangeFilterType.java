@@ -192,7 +192,83 @@ public class DateRangeFilterType extends DataListFilterTypeDefault {
         sb.append(".ro-filters-panel .filter-cell > input[type=submit]{display:none !important}\n");
         sb.append(".ro-filters-panel .ro-submit-cell{display:none !important}\n");
         sb.append(".ro-filters-panel .ro-pagesize-cell{display:none !important}\n");
+        // Page size wrapper in button row
+        sb.append(".ro-pagesize-wrapper{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:#6b7280}\n");
+        sb.append(".ro-pagesize-wrapper select{height:34px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;font-size:12px;background:#fff}\n");
         sb.append(".ro-filters-panel .filter-cell > input[type=hidden]:only-child{display:none}\n");
+        sb.append(".ro-filter-group-header{display:flex;justify-content:space-between;align-items:center;padding:8px 0;margin-bottom:4px;border-bottom:1px solid #e5e7eb}\n");
+        sb.append(".ro-filter-group-header .ro-group-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#374151}\n");
+        sb.append(".ro-filter-group-header .ro-group-hint{font-size:10px;color:#9ca3af;font-style:italic}\n");
+
+        // Filter group wrapper for cascading filters
+        sb.append(".ro-filter-group-wrapper{\n");
+        sb.append("    grid-column:1/-1;\n");
+        sb.append("    background:#f8fafc;\n");
+        sb.append("    border-left:3px solid #3b82f6;\n");
+        sb.append("    border-radius:0 6px 6px 0;\n");
+        sb.append("    padding:12px 16px;\n");
+        sb.append("    margin:4px 0;\n");
+        sb.append("    overflow-x:auto;\n");
+        sb.append("}\n");
+        sb.append(".ro-filter-group-wrapper .ro-filter-group-header{\n");
+        sb.append("    padding-bottom:8px;\n");
+        sb.append("    margin-bottom:8px;\n");
+        sb.append("    border-bottom:1px solid #e2e8f0;\n");
+        sb.append("}\n");
+        sb.append(".ro-filter-group-wrapper .ro-group-name{\n");
+        sb.append("    font-size:11px;\n");
+        sb.append("    font-weight:600;\n");
+        sb.append("    text-transform:uppercase;\n");
+        sb.append("    letter-spacing:.05em;\n");
+        sb.append("    color:#3b82f6;\n");
+        sb.append("}\n");
+        sb.append(".ro-filter-group-wrapper .ro-group-hint{\n");
+        sb.append("    font-size:10px;\n");
+        sb.append("    color:#94a3b8;\n");
+        sb.append("    font-style:italic;\n");
+        sb.append("}\n");
+
+        // Filter group items row
+        sb.append(".ro-filter-group-items{\n");
+        sb.append("    display:flex;\n");
+        sb.append("    flex-wrap:nowrap;\n");
+        sb.append("    gap:8px;\n");
+        sb.append("    align-items:flex-start;\n");
+        sb.append("}\n");
+
+        // Hierarchy arrow between filters
+        sb.append(".ro-hierarchy-arrow{\n");
+        sb.append("    display:flex;\n");
+        sb.append("    align-items:center;\n");
+        sb.append("    justify-content:center;\n");
+        sb.append("    color:#3b82f6;\n");
+        sb.append("    font-size:20px;\n");
+        sb.append("    font-weight:bold;\n");
+        sb.append("    padding:20px 8px 0 8px;\n");
+        sb.append("    flex:0 0 auto;\n");
+        sb.append("    min-width:30px;\n");
+        sb.append("}\n");
+
+        // Individual filter item within group
+        sb.append(".ro-filter-group-item{\n");
+        sb.append("    display:flex;\n");
+        sb.append("    flex-direction:column;\n");
+        sb.append("    gap:4px;\n");
+        sb.append("    flex:1 1 200px;\n");
+        sb.append("    min-width:150px;\n");
+        sb.append("    max-width:300px;\n");
+        sb.append("}\n");
+        sb.append(".ro-filter-group-item>label{\n");
+        sb.append("    font-size:10px;\n");
+        sb.append("    font-weight:600;\n");
+        sb.append("    text-transform:uppercase;\n");
+        sb.append("    color:#64748b;\n");
+        sb.append("    letter-spacing:.03em;\n");
+        sb.append("}\n");
+        sb.append(".ro-filter-group-item select[multiple]{\n");
+        sb.append("    width:100%;\n");
+        sb.append("}\n");
+
         sb.append("</style>\n");
     }
 
@@ -276,7 +352,7 @@ public class DateRangeFilterType extends DataListFilterTypeDefault {
         sb.append("        if(badge) lbl.insertAdjacentHTML('beforeend',' '+badge);\n");
         sb.append("    });\n");
 
-        // Apply + Reset buttons
+        // Apply + Reset buttons + Page Size
         sb.append("    var btnDiv=document.createElement('span');\n");
         sb.append("    btnDiv.className='filter-cell ro-filter-buttons';\n");
         sb.append("    var applyBtn=document.createElement('button');\n");
@@ -289,6 +365,20 @@ public class DateRangeFilterType extends DataListFilterTypeDefault {
         sb.append("    resetLink.className='ro-btn-reset';\n");
         sb.append("    resetLink.textContent='Reset';\n");
         sb.append("    btnDiv.appendChild(resetLink);\n");
+
+        // Move page size selector to button row
+        sb.append("    if(psInput){\n");
+        sb.append("        var psWrapper=document.createElement('div');\n");
+        sb.append("        psWrapper.className='ro-pagesize-wrapper';\n");
+        sb.append("        var psLabel=document.createElement('span');\n");
+        sb.append("        psLabel.textContent='Page size:';\n");
+        sb.append("        psWrapper.appendChild(psLabel);\n");
+        sb.append("        var psClone=psInput.cloneNode(true);\n");
+        sb.append("        psClone.addEventListener('change',function(){psInput.value=this.value;});\n");
+        sb.append("        psWrapper.appendChild(psClone);\n");
+        sb.append("        btnDiv.appendChild(psWrapper);\n");
+        sb.append("    }\n");
+
         sb.append("    filtersDiv.appendChild(btnDiv);\n");
 
         sb.append("}\n"); // end roInitPanel()
